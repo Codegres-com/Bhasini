@@ -104,7 +104,9 @@ If you do both, Anthropic recommends submitting the server as a connector and pa
 
 ---
 
-## Step 3: submit to OpenAI (ChatGPT / Codex)
+## Step 3: submit to OpenAI (ChatGPT / Codex): done, live at https://chatgpt.com/plugins/plugin_asdk_app_6ad59e48c8b881918ff71104c309be98
+
+Published in ChatGPT's plugin directory (Oct 2026). Edit the listing at https://platform.openai.com/plugins.
 
 ChatGPT's directory (now "Plugins", shared by ChatGPT and Codex) **requires a remote server** with a
 "stable, public HTTPS endpoint". There is no static or local route into ChatGPT itself.
@@ -168,7 +170,7 @@ tool definitions weren't regenerated.
 |---|---|
 | claude.ai / Claude Desktop | From the directory: https://claude.ai/directory/bhasini (or Settings → Connectors → **Add custom connector** → `https://mcp.bhasini.com/mcp`) |
 | Claude Code | `claude mcp add --transport http bhasini https://mcp.bhasini.com/mcp` |
-| ChatGPT | Turn on developer mode in ChatGPT's settings, then add a custom app/connector with the URL (until it's listed in the directory) |
+| ChatGPT | From the directory: https://chatgpt.com/plugins/plugin_asdk_app_6ad59e48c8b881918ff71104c309be98 (or turn on developer mode and add a custom app with the URL) |
 | OpenAI Codex (`~/.codex/config.toml`) | `[mcp_servers.bhasini]` with `url = "https://mcp.bhasini.com/mcp"` |
 | VS Code (`.vscode/mcp.json`) | `{"servers": {"bhasini": {"type": "http", "url": "https://mcp.bhasini.com/mcp"}}}` |
 | Cursor and other JSON configs | `{"mcpServers": {"bhasini": {"url": "https://mcp.bhasini.com/mcp"}}}` |

@@ -25,7 +25,8 @@ All tools are read-only. All but `translate` work offline; `translate` calls
 `https://mcp.bhasini.com/v1/translate` (set `BHASINI_TRANSLATE_URL` to use another deployment).
 
 **Prefer nothing to install?** The same tools are hosted at `https://mcp.bhasini.com/mcp` and listed in
-[Claude's connector directory](https://claude.ai/directory/bhasini).
+[Claude's connector directory](https://claude.ai/directory/bhasini) and
+[ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ad59e48c8b881918ff71104c309be98).
 
 ## Install
 

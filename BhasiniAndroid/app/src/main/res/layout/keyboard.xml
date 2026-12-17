@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/kb_background"
+    android:layoutDirection="ltr"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/language"
+            style="@style/StripButton"
+            android:contentDescription="@string/strip_language"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/layout"
+            style="@style/StripButton"
+            android:contentDescription="@string/strip_layout" />
+
+        <TextView
+            android:id="@+id/digits"
+            style="@style/StripButton"
+            android:contentDescription="@string/strip_digits" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/mic"
+            style="@style/StripButton"
+            android:contentDescription="@string/strip_voice"
+            android:src="@drawable/ic_mic" />
+
+        <ImageButton
+            android:id="@+id/keyboards"
+            style="@style/StripButton"
+            android:contentDescription="@string/strip_keyboards"
+            android:src="@drawable/ic_keyboard" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.codegres.bhasini.keyboard.KeyboardView
+            android:id="@+id/keys"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/languages"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/kb_background"
+            android:clickable="true"
+            android:padding="4dp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

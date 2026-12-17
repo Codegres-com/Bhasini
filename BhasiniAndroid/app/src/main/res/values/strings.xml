@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bhasini Indian Language Typing</string>
+    <string name="keyboard_name">Bhasini Keyboard</string>
+
+    <string name="tab_editor">Editor</string>
+    <string name="tab_keyboard">Keyboard</string>
+
+    <string name="setup_title">Type Indian languages in every app</string>
+    <string name="setup_intro">The Bhasini keyboard types all 22 scheduled languages of India in WhatsApp, email, your browser and anywhere else you write.</string>
+    <string name="step_enable">1. Turn on the Bhasini keyboard</string>
+    <string name="step_enable_text">Switch on \"Bhasini Keyboard\" in Android\'s keyboard settings. Android warns you about every keyboard you add. Bhasini turns your keys into letters on this phone; it doesn\'t store them or send them anywhere.</string>
+    <string name="step_enable_button">Open keyboard settings</string>
+    <string name="step_choose">2. Choose it as your keyboard</string>
+    <string name="step_choose_button">Choose keyboard</string>
+    <string name="step_voice">3. Allow voice typing (optional)</string>
+    <string name="step_voice_text">Needed only for the microphone button. Your phone\'s speech service, usually Google, turns your voice into text.</string>
+    <string name="step_voice_button">Allow microphone</string>
+    <string name="done">Done</string>
+    <string name="language_and_layout">Language and layout</string>
+    <string name="layout_phonetic">Phonetic</string>
+    <string name="layout_inscript">InScript</string>
+    <string name="native_digits">Type digits in the native script</string>
+    <string name="try_it">Try it here</string>
+    <string name="try_hint">Tap to type</string>
+    <string name="try_sample">Phonetic: type \"%1$s\" to get %2$s</string>
+    <string name="choose_language">Choose a language</string>
+    <string name="privacy">Privacy</string>
+    <string name="terms">Terms</string>
+    <string name="website">bhasini.com</string>
+
+    <string name="key_shift">Shift</string>
+    <string name="key_backspace">Backspace</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_space">Space</string>
+    <string name="key_symbols">Numbers and symbols</string>
+    <string name="key_more_symbols">More symbols</string>
+    <string name="key_letters">Letters</string>
+    <string name="key_toggle">Switch between %1$s and English. Hold to choose a language.</string>
+    <string name="language_chip" translatable="false">%1$s ▾</string>
+    <string name="strip_language">Choose language</string>
+    <string name="strip_layout">Switch between phonetic and InScript</string>
+    <string name="strip_digits">Native digits</string>
+    <string name="strip_voice">Voice typing</string>
+    <string name="strip_keyboards">Change keyboard</string>
+
+    <string name="speech_unavailable">Voice typing isn\'t available on this phone</string>
+    <string name="speech_no_language">Voice typing isn\'t available for %1$s</string>
+    <string name="speech_listening">Listening in %1$s… Tap the microphone to stop</string>
+    <string name="speech_error">Voice typing stopped. Check your internet connection and try again</string>
+    <string name="mic_denied">Voice typing needs the microphone permission</string>
+    <string name="saved">Saved %1$s</string>
+    <string name="save_failed">Could not save the file</string>
+    <string name="no_app_for_link">No app can open this link</string>
+    <string name="no_file_picker">No file picker is available on this phone</string>
+    <string name="webview_old_title">Update needed</string>
+    <string name="webview_old">The editor needs a newer Android System WebView. Update \"Android System WebView\" and Chrome from the Play Store, then open Bhasini again. The Bhasini keyboard works without it.</string>
+</resources>

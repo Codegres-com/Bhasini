@@ -2,7 +2,7 @@
 // - Android: a one-tap Install button when the browser offers it (beforeinstallprompt), menu steps otherwise.
 // - iPhone and iPad: Add to Home Screen steps.
 // - Windows browsers: a link to the Bhasini app in the Microsoft Store (it types in every app with F9).
-// Not shown on other desktops, inside the installed web app, or in the Windows app itself. It is a
+// Not shown on other desktops, inside the installed web app, or in the Windows and Android apps. It is a
 // small banner, not a full-screen interstitial, so it doesn't cover the page for readers or search engines.
 (function () {
     'use strict';
@@ -15,7 +15,7 @@
     var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var isAndroid = /Android/i.test(ua);
     var isWindows = !isAndroid && /Windows NT/.test(ua);
-    if (standalone || window.bhasiniDesktop || !(isIos || isAndroid || isWindows)) return;
+    if (standalone || window.bhasiniDesktop || window.bhasiniAndroid || !(isIos || isAndroid || isWindows)) return;
 
     var STORE_URL = 'https://apps.microsoft.com/detail/9P7SKZ1P9RN8';
 

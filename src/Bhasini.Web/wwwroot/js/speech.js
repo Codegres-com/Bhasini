@@ -6,13 +6,32 @@ window.bhasini.speech = {
     dotNet: null,
     wanted: false,
 
+    // Android app: WebView has no speech recognition, so the phone's own is used through
+    // BhasiniAndroid's WebEditor.kt, which calls these back.
+    native: {
+        onState: function (listening, error) {
+            const dotNet = window.bhasini.speech.dotNet;
+            if (dotNet) dotNet.invokeMethodAsync('OnSpeechState', listening, error);
+        },
+        onResult: function (text) {
+            const dotNet = window.bhasini.speech.dotNet;
+            if (dotNet) dotNet.invokeMethodAsync('OnSpeechResult', text);
+        }
+    },
+
     isSupported: function () {
+        if (window.bhasiniAndroid) return window.bhasiniAndroid.speechSupported();
         // Electron exposes the API but has no speech service behind it.
         if (window.bhasiniDesktop) return false;
         return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
     },
 
     start: function (locale, dotNetRef) {
+        if (window.bhasiniAndroid) {
+            this.dotNet = dotNetRef;
+            window.bhasiniAndroid.startSpeech(locale);
+            return;
+        }
         const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!Recognition) return;
 
@@ -56,6 +75,10 @@ window.bhasini.speech = {
     },
 
     stop: function () {
+        if (window.bhasiniAndroid) {
+            window.bhasiniAndroid.stopSpeech();
+            return;
+        }
         this.wanted = false;
         if (this.recognition) {
             try { this.recognition.stop(); } catch { }

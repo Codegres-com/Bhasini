@@ -65,8 +65,13 @@ window.bhasini.editor = {
         return ch.length === 1 && ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) < 0x7F;
     },
 
+    // Android app: the Bhasini keyboard is open and already types in the right script.
+    _keyboardTypesIndic: function () {
+        return !!window.bhasiniAndroid && window.bhasiniAndroid.keyboardTypesIndic();
+    },
+
     _onBeforeInput: function (e) {
-        if (!this.active || !e.cancelable) return;
+        if (!this.active || !e.cancelable || this._keyboardTypesIndic()) return;
 
         if (e.inputType === 'insertText' && e.data) {
             const chars = Array.from(e.data);
@@ -91,7 +96,7 @@ window.bhasini.editor = {
     },
 
     _onKeyDown: function (e) {
-        if (!this.active || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!this.active || e.ctrlKey || e.metaKey || e.altKey || this._keyboardTypesIndic()) return;
 
         if (e.key === 'Backspace') {
             const range = this.quill.getSelection();
@@ -108,7 +113,7 @@ window.bhasini.editor = {
     },
 
     _onTextChange: function (delta, source) {
-        if (source !== 'user' || this._applying || !this.active) return;
+        if (source !== 'user' || this._applying || !this.active || this._keyboardTypesIndic()) return;
 
         let index = 0;
         for (const op of delta.ops) {
@@ -189,6 +194,10 @@ window.bhasini.editor = {
     copy: async function () {
         const range = this.quill.getSelection();
         const text = range && range.length > 0 ? this.quill.getText(range.index, range.length) : this.quill.getText();
+        if (window.bhasiniAndroid) {
+            window.bhasiniAndroid.copy(text);
+            return;
+        }
         try {
             await navigator.clipboard.writeText(text);
         } catch {
@@ -222,18 +231,25 @@ window.bhasini.editor = {
 
 window.bhasini.files = {
     download: function (filename, content, type) {
-        const url = URL.createObjectURL(new Blob([content], { type: type }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return this._save(filename, new Blob([content], { type: type }));
     },
 
     saveDocx: async function (filename, html) {
-        const blob = await window.docshift.toDocx(html);
+        await this._save(filename, await window.docshift.toDocx(html));
+    },
+
+    _save: async function (filename, blob) {
+        if (window.bhasiniAndroid) {
+            // WebView cannot download blobs; the app asks where to save and writes the file.
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(blob);
+            });
+            window.bhasiniAndroid.saveFile(filename, blob.type.split(';')[0], dataUrl.slice(dataUrl.indexOf(',') + 1));
+            return;
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -281,7 +297,10 @@ window.bhasini.storage = {
         }
     },
     save: function (settings) {
-        try { localStorage.setItem(this.key, JSON.stringify(settings)); } catch { }
+        const json = JSON.stringify(settings);
+        try { localStorage.setItem(this.key, json); } catch { }
+        // Android app: the system keyboard follows the editor's language and layout.
+        if (window.bhasiniAndroid) window.bhasiniAndroid.settingsChanged(json);
     }
 };
 

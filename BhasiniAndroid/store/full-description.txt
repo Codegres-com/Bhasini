@@ -1,0 +1,42 @@
+Bhasini lets you type in all 22 scheduled languages of India. Use the Bhasini keyboard in WhatsApp, email, your browser and other apps, or write and save documents in the built-in editor.
+
+TYPE IT HOW IT SOUNDS
+Type with English letters and get your own script: namaste becomes नमस्ते, vaNakkam becomes வணக்கம், namaskAra becomes ನಮಸ್ಕಾರ. Each key shows the letter it types, so it is easy to learn.
+
+INSCRIPT KEYBOARD
+Already know InScript? Switch to the government-standard layout, available for all the Brahmic scripts such as Devanagari, Bengali, Tamil, Telugu and Kannada.
+
+22 LANGUAGES
+Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meetei Mayek), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali (Ol Chiki), Sindhi, Tamil, Telugu and Urdu. Kashmiri and Sindhi can also be typed in Devanagari, and Manipuri in Bengali script.
+
+BHASINI KEYBOARD
+• Works in the apps you already use
+• Switch between your language and English with one key
+• Native digits such as १२३ and ೧೨೩
+• Voice typing in many languages
+• Light and dark themes
+
+EDITOR
+• Bold, colours, headings, lists and alignment
+• Open .txt and .docx files
+• Save as Word (.docx), plain text or a web page
+• Convert text from one Indian script to another
+• Turn romanised text into native script
+• Translate between English and Indian languages
+
+WORKS OFFLINE
+Typing, script conversion and saving documents work without the internet. Translation needs a connection, and voice typing may need one, depending on your phone.
+
+YOUR PRIVACY
+The keyboard turns your keys into letters on your phone. It does not store what you type or send it to us. Text goes to Bhasini's server only when you press Translate, and it is not stored there. Voice typing uses your phone's own speech service, and only when you tap the microphone.
+
+GETTING STARTED
+1. Open Bhasini and tap the Keyboard tab.
+2. Turn on the Bhasini Keyboard in Android's settings.
+3. Choose it as your keyboard, pick your language and start typing.
+
+Voice typing depends on the languages your phone's speech service supports. Translation has a free daily limit.
+
+Bhasini is developed by Codegres, a private company. It is not affiliated with the Government of India or its BHASHINI programme.
+
+Website: https://bhasini.com

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same palette as src/Bhasini.Web/wwwroot/css/app.css -->
+    <color name="ink">#1F2A5C</color>
+    <color name="indigo">#2D3A8C</color>
+    <color name="saffron">#F07B2B</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="canvas">#F4F1EA</color>
+    <color name="line">#E3DED2</color>
+    <color name="muted">#6B6F80</color>
+    <color name="done">#1E8E4E</color>
+
+    <!-- Keyboard (dark versions in values-night) -->
+    <color name="kb_background">#E6E8F0</color>
+    <color name="kb_key">#FFFFFF</color>
+    <color name="kb_key_special">#CBD0E0</color>
+    <color name="kb_key_pressed">#B4BCD8</color>
+    <color name="kb_text">#1B2040</color>
+    <color name="kb_hint">#A84A0C</color>
+    <color name="kb_accent">#2D3A8C</color>
+    <color name="kb_on_accent">#FFFFFF</color>
+</resources>

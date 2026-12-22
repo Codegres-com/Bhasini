@@ -45,3 +45,40 @@ main { max-width: 1040px; }
 .letters div { background: #fff; border-radius: 8px; padding: 6px; text-align: center; }
 .letters .native { display: block; font-size: 1.4rem; }
 @media (max-width: 700px) { .converter .panes { grid-template-columns: 1fr; } .converter textarea { min-height: 160px; } }
+
+/* Typing test */
+.typing-options { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0 0 10px; }
+.converter .typing-options label { margin: 0; display: flex; align-items: center; gap: 6px; }
+.converter .typing-options label:has(input) { font-weight: 400; }
+.typing-options select { font: inherit; padding: .35rem .5rem; border: 1px solid #d6d0c2; border-radius: 8px; background: #fff; max-width: 100%; }
+.converter textarea.own-text { min-height: 100px; }
+.typing-test [data-exam-note]:empty { display: none; }
+.typing-bar { display: flex; align-items: baseline; gap: 14px; margin: 6px 0; }
+.converter .typing-bar .status { margin: 0; }
+.typing-time { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.typing-passage { height: 9.5rem; overflow-y: auto; position: relative; padding: .7rem .9rem; border: 1px solid #e3ded2; border-radius: 8px; background: #faf8f3; font-size: 1.3rem; line-height: 1.9; margin-bottom: 12px; }
+.typing-passage .now { background: #ffe3c7; border-radius: 4px; box-shadow: 0 0 0 3px #ffe3c7; }
+.typing-passage .done { color: #6b6f80; }
+.typing-passage .bad { color: #b3261e; text-decoration: underline; }
+.converter textarea.typing-input { min-height: 0; height: 7.5rem; font-size: 1.3rem; line-height: 1.8; }
+.typing-keyboard { margin: 12px 0 14px; user-select: none; }
+.key-row { display: flex; gap: 4px; margin-bottom: 4px; justify-content: center; }
+.kb-key { position: relative; flex: 1 1 0; max-width: 62px; min-width: 0; height: 52px; border: 1px solid #d6d0c2; border-radius: 6px; background: #fff; line-height: 1.2; }
+.key-row-1 { padding-left: 3%; } .key-row-2 { padding-left: 1%; }
+.key-shift, .key-main, .key-latin { position: absolute; }
+.key-shift { top: 3px; right: 6px; font-size: .9rem; color: #4a5488; }
+.key-main { bottom: 4px; right: 6px; font-size: 1.1rem; font-weight: 600; }
+.key-latin { top: 4px; left: 5px; font-size: .68rem; color: #6b6f80; }
+.key-shift-cap, .key-space { display: flex; align-items: center; justify-content: center; font-size: .8rem; color: #6b6f80; }
+.key-shift-cap { flex-grow: 1.6; max-width: 100px; }
+.key-space { max-width: 340px; height: 34px; }
+.kb-key.next { background: #f07b2b; border-color: #c4541a; }
+.kb-key.next, .kb-key.next span { color: #1f1300; }
+.typing-results { margin-top: 20px; }
+.typing-results:focus { outline: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.tile { background: #faf8f3; border: 1px solid #e3ded2; border-radius: 8px; padding: 10px 12px; }
+.tile strong { display: block; font-size: 1.5rem; }
+.tile span { font-size: .88rem; color: #4a5488; }
+@media (max-width: 640px) { .key-latin { display: none; } .kb-key { height: 44px; } .key-shift { right: 3px; font-size: .7rem; } .key-main { right: 3px; font-size: .85rem; } .key-row { gap: 2px; } }
+@media print { body:has(.typing-results:not([hidden])) main > :not(.typing-test, h1), .typing-test:has(.typing-results:not([hidden])) > :not(.typing-results), .typing-results .row { display: none !important; } }

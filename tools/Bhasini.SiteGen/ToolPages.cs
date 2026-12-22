@@ -62,7 +62,7 @@ namespace Bhasini.SiteGen
                     ("Is my text private?", "Yes. The conversion runs on your device and your text is never uploaded."),
                 },
             },
-        }.Concat(OcrPages.All).ToList();
+        }.Concat(TypingPages.All).Concat(OcrPages.All).ToList();
 
         // Languages with at least one tool. Only these get a page at /<language>/.
         public static IEnumerable<IndicLanguage> Languages => All.Select(t => t.Language).Distinct();

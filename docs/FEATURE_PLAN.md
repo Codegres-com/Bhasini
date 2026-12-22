@@ -21,8 +21,21 @@ for Indian users. API products are planned separately in [LANGUAGE_API_PLAN.md](
 | 1 | Legacy font ⇄ Unicode, starting with Kruti Dev 010 | `/hindi/kruti-dev-to-unicode/`, `/hindi/unicode-to-kruti-dev/` | Built |
 | 2 | Word (`.docx`) files in the legacy font converter, keeping formatting | same pages | Built |
 | 3 | OCR scanner for printed text: Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam, Punjabi | `/<language>/ocr/` | Built |
-| 4 | Typing tutor and exam practice | `/<language>/typing-test/` | Next |
+| 4 | Typing test and exam practice: Hindi on Remington GAIL and InScript | `/hindi/typing-test/` | Built |
+| | Typing test for other languages; step-by-step lessons | `/<language>/typing-test/` | Planned |
 | 5 | Word lists for Hindi, Tamil, Telugu, Bengali, Marathi: suggestions, spell check, dictionary | `/<language>/dictionary/`, `/<language>/spell-check/` | Planned |
+
+### Typing test notes
+
+- Remington GAIL follows the key chart and rules in the Hindi Indic Input 3 guide (mpforest.gov.in): short i before the
+  consonant, reph after it. Keyman's GAIL keyboard has the same keys but types the short i after the consonant.
+- CPCT: 15 minutes, 20 net words a minute, Remington (GAIL) or InScript, from the CPCT rule book. The rule book gives no
+  formula for net words.
+- SSC: 30 words a minute, 9,000 key presses an hour, comes from a search summary of SSC's instruction sheet, and 10
+  minutes from a coaching site; the sheet itself could not be opened. Check both against the current notice.
+- Full and half mistakes follow the usual coaching-site description of SSC marking, not a confirmed official text. No
+  permitted error percentage is shown for the same reason.
+- Not included: typing in the Kruti Dev font, the CBI layout, AltGr/Esc letters of GAIL (ङ, ञ).
 
 ### OCR notes
 

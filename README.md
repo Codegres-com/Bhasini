@@ -52,6 +52,8 @@ Plus English (no transliteration).
 - **Dictation** through the browser's speech recognition (Chrome and Edge, where the locale is supported).
 - **Kruti Dev ⇄ Unicode** converter at [/hindi/kruti-dev-to-unicode/](https://bhasini.com/hindi/kruti-dev-to-unicode/)
   and [/hindi/unicode-to-kruti-dev/](https://bhasini.com/hindi/unicode-to-kruti-dev/), for text and Word files, on the device.
+- **Hindi typing test** with Remington GAIL and InScript, exam timings and a list of mistakes, at
+  [`/hindi/typing-test/`](https://bhasini.com/hindi/typing-test/).
 - **OCR**: photos, scans and PDFs to text in Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam
   and Punjabi, at `/<language>/ocr/` ([Hindi](https://bhasini.com/hindi/ocr/)). Website only, on the device.
 - Open `.txt` / `.docx`, save as `.docx`, `.txt` or `.html`. Settings are remembered per browser.

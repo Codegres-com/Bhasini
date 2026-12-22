@@ -85,7 +85,7 @@ def publishWeb = tasks.register('publishWeb', Exec) {
 def copyWebAssets = tasks.register('copyWebAssets', Sync) {
     from(publishWeb.map { webPublish.get().dir('wwwroot') }) {
         // Precompressed copies and website-only pages; the app opens those pages on bhasini.com.
-        exclude '**/*.gz', '**/*.br', 'api/**', 'mcp/**', '.well-known/**', 'og-image.jpg', 'robots.txt', 'sitemap.xml',
+        exclude '**/*.gz', '**/*.br', 'api/**', 'mcp/**', 'models/**', 'lib/tesseract/**', 'lib/pdfjs/**', '.well-known/**', 'og-image.jpg', 'robots.txt', 'sitemap.xml',
                 'privacy.html', 'terms.html', 'appsettings.Development.json'
     }
     into webAssets.map { it.dir('web') }

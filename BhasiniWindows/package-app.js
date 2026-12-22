@@ -29,7 +29,9 @@ fs.rmSync(WIN_APP_DIR, { recursive: true, force: true });
 fs.mkdirSync(WIN_APP_DIR, { recursive: true });
 
 console.log('\n[3/4] Copying published site to BhasiniWindows/app/wwwroot...');
-fs.cpSync(WEB_PUBLISH_WWWROOT, WIN_WWWROOT, { recursive: true });
+// The OCR pages exist only on the website, so the app leaves out their 30 MB of libraries and models.
+const websiteOnly = ['models', 'lib/tesseract', 'lib/pdfjs'].map((dir) => path.join(WEB_PUBLISH_WWWROOT, dir));
+fs.cpSync(WEB_PUBLISH_WWWROOT, WIN_WWWROOT, { recursive: true, filter: (source) => !websiteOnly.includes(path.normalize(source)) });
 
 console.log('\n[4/4] Publishing the Global Keyboard helper (F9 system-wide typing)...');
 run(`dotnet publish "${GLOBAL_KEYBOARD_CSPROJ}" -c Release -o "${GLOBAL_KEYBOARD_OUT}" -p:DebugType=none`, path.dirname(GLOBAL_KEYBOARD_CSPROJ));

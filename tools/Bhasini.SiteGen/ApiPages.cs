@@ -150,7 +150,7 @@ namespace Bhasini.SiteGen
             ["script-arab-naskh"] = "Noto Naskh Arabic",
         };
 
-        private static string FontHead(IndicLanguage l)
+        internal static string FontHead(IndicLanguage l)
         {
             if (!Fonts.TryGetValue(l.FontClass, out var family)) return "";
             return $"<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n" +
@@ -224,7 +224,7 @@ namespace Bhasini.SiteGen
             return JsonSerializer.Serialize(new Dictionary<string, object> { ["@context"] = "https://schema.org", ["@graph"] = graph }, Pages.Json);
         }
 
-        private static string Shell(string site, string path, string title, string description, string body, string jsonLd, string fontHead)
+        internal static string Shell(string site, string path, string title, string description, string body, string jsonLd, string fontHead)
         {
             var t = H(title);
             var d = H(description);

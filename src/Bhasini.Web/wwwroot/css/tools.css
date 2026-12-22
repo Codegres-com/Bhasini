@@ -1,0 +1,47 @@
+/* Tool pages under /<language>/ (tools/Bhasini.SiteGen/ToolPages.cs). Loaded after api/api.css. */
+main { max-width: 1040px; }
+.converter { background: #fff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(31,42,92,.08); }
+.converter .panes { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.converter .pane { min-width: 0; }
+.converter label { font-weight: 600; margin-top: 0; }
+.converter textarea { width: 100%; box-sizing: border-box; min-height: 240px; padding: .7rem .8rem; border: 1px solid #d6d0c2; border-radius: 8px; font-size: 1.05rem; line-height: 1.7; resize: vertical; background: #fff; color: #222; }
+.converter textarea:focus { outline: 2px solid #f07b2b; outline-offset: 1px; }
+.converter textarea[readonly] { background: #faf8f3; }
+/* Shows Hindi letters where Kruti Dev is installed, and the raw keys everywhere else. */
+.converter textarea.kruti { font-family: 'Kruti Dev 010', Consolas, 'Cascadia Mono', monospace; }
+.converter .status { min-height: 1.6em; margin: 10px 0 0; }
+.converter button, .converter .file-button { white-space: nowrap; }
+.converter .file-button { display: inline-block; font-weight: 600; font-size: 1rem; margin: 0; padding: .6rem 1rem; border-radius: 8px; cursor: pointer; background: #e9e4d8; color: #1f2a5c; }
+.converter .file-button:hover { background: #ddd6c6; }
+.converter .file-button:focus-within { outline: 2px solid #f07b2b; outline-offset: 1px; }
+.converter .file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.converter .drop { border: 2px dashed #d6d0c2; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+.converter .drop.over { border-color: #f07b2b; background: #fdf6ee; }
+.converter .drop .muted { margin-left: 8px; }
+.converter .file-result { margin: 8px 0 0; }
+.converter .file-result:not(:has([data-file-status]:not(:empty))) { display: none; }
+.scanner .row { margin-top: 0; }
+.scanner .scan-cam, .scanner .scan-options, .scanner > label { margin-top: 16px; }
+.scanner .scan-options { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; }
+.scanner .scan-options label { margin: 0; font-weight: 400; display: flex; align-items: center; gap: 6px; }
+.scanner select { font: inherit; padding: .35rem .5rem; border: 1px solid #d6d0c2; border-radius: 8px; background: #fff; }
+.scanner textarea { margin-bottom: 10px; }
+.scanner progress { width: 100%; height: .6rem; margin-top: 12px; accent-color: #f07b2b; }
+.scanner button:disabled { cursor: default; }
+.scan-pages { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.scan-pages:empty { display: none; }
+.scan-page { border: 1px solid #e3ded2; border-radius: 8px; overflow: hidden; background: #faf8f3; }
+.scan-thumb { height: 170px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+.scan-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.scan-page-bar { display: flex; align-items: center; padding: 2px 4px 2px 8px; font-size: .85rem; }
+.scan-page-bar span { margin-right: auto; white-space: nowrap; }
+.scan-page-bar button { background: none; color: #1f2a5c; padding: .25rem .4rem; }
+.scan-page-bar button:hover { background: #e9e4d8; }
+.scanner.is-busy .scan-page-bar button { visibility: hidden; }
+.scan-cam video { width: 100%; max-height: 70vh; background: #000; border-radius: 8px; }
+@media (pointer: fine) { .scan-phone-cam { display: none !important; } }
+@media (pointer: coarse) { .scan-webcam { display: none; } }
+.letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.letters div { background: #fff; border-radius: 8px; padding: 6px; text-align: center; }
+.letters .native { display: block; font-size: 1.4rem; }
+@media (max-width: 700px) { .converter .panes { grid-template-columns: 1fr; } .converter textarea { min-height: 160px; } }

@@ -50,6 +50,10 @@ Plus English (no transliteration).
 - **Native digits** toggle (१२३, ௧௨௩, ۱۲۳, …).
 - **Convert**: rewrite text from one Indian script to another, or turn romanised text into script.
 - **Dictation** through the browser's speech recognition (Chrome and Edge, where the locale is supported).
+- **Kruti Dev ⇄ Unicode** converter at [/hindi/kruti-dev-to-unicode/](https://bhasini.com/hindi/kruti-dev-to-unicode/)
+  and [/hindi/unicode-to-kruti-dev/](https://bhasini.com/hindi/unicode-to-kruti-dev/), for text and Word files, on the device.
+- **OCR**: photos, scans and PDFs to text in Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam
+  and Punjabi, at `/<language>/ocr/` ([Hindi](https://bhasini.com/hindi/ocr/)). Website only, on the device.
 - Open `.txt` / `.docx`, save as `.docx`, `.txt` or `.html`. Settings are remembered per browser.
 
 ## How it works
@@ -69,6 +73,13 @@ Plus English (no transliteration).
 `src/Bhasini.Web` is the Blazor WebAssembly app. `wwwroot/js/editor.js` intercepts keys in Quill
 and calls the session synchronously.
 
+Language tools live at `/<language>/<tool>/`. `tools/Bhasini.SiteGen/ToolPages.cs` writes each one as a
+static SEO landing page at publish time.
+
+## Feature plan
+
+[docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) lists what to build next, and the URL and SEO rules for new tools.
+
 ## Run
 
 Requires the .NET 8 SDK.
@@ -79,6 +90,20 @@ dotnet run --project src/Bhasini.Web
 
 ```bash
 dotnet test
+```
+
+```bash
+node --test tests/js/krutidev.test.js tests/js/legacy-doc.test.js
+```
+
+Landing and tool pages are not served by `dotnet run`. To see them, publish, generate, and serve `publish/wwwroot`:
+
+```bash
+dotnet publish src/Bhasini.Web -c Release -o publish
+```
+
+```bash
+dotnet run --project tools/Bhasini.SiteGen -c Release -- publish/wwwroot
 ```
 
 Docker (nginx serving the published static files on port 5000):

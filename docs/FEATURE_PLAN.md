@@ -1,0 +1,99 @@
+# Bhasini feature plan
+
+Which features to build next, from a comparison with Kannada Nudi Editor (December 2026) and ideas
+for Indian users. API products are planned separately in [LANGUAGE_API_PLAN.md](LANGUAGE_API_PLAN.md).
+
+## URL and page rules
+
+- Each tool lives under its language: `bhasini.com/<language>/<tool>/`, for example
+  `/hindi/kruti-dev-to-unicode/`, `/kannada/ocr/`, `/hindi/dictionary/`.
+- `bhasini.com/<language>/` lists the language's tools.
+- **Every tool page is an SEO landing page by default.** The generator
+  (`tools/Bhasini.SiteGen/ToolPages.cs`) gives each one its own title, description, canonical URL,
+  social tags, structured data (breadcrumb, app, FAQ), readable text, internal links and a sitemap entry.
+- Publish a page only when its tool works. No placeholder pages.
+- The tool runs on the page itself, on the user's device where possible.
+
+## Build order
+
+| # | Feature | URL | Status |
+|---|---|---|---|
+| 1 | Legacy font ⇄ Unicode, starting with Kruti Dev 010 | `/hindi/kruti-dev-to-unicode/`, `/hindi/unicode-to-kruti-dev/` | Built |
+| 2 | Word (`.docx`) files in the legacy font converter, keeping formatting | same pages | Built |
+| 3 | OCR scanner for printed text: Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam, Punjabi | `/<language>/ocr/` | Built |
+| 4 | Typing tutor and exam practice | `/<language>/typing-test/` | Next |
+| 5 | Word lists for Hindi, Tamil, Telugu, Bengali, Marathi: suggestions, spell check, dictionary | `/<language>/dictionary/`, `/<language>/spell-check/` | Planned |
+
+### OCR notes
+
+Character error rate on one computer-drawn paragraph per language (December 2026), clean and as a simulated
+phone photo. Real paper will be worse; test with real pages before relying on these.
+
+| Language | Clean | Photo | Language | Clean | Photo |
+|---|---|---|---|---|---|
+| Hindi | 0.5% | 0% | Kannada | 0% | 0.6% |
+| Marathi | 1.1% | 0.5% | Gujarati | 0% | 0% |
+| Bengali | 0.6% | 1.8% | Malayalam | 1.6% | 3.1% |
+| Tamil | 0% | 0.4% | Punjabi | 0% | 0% |
+| Telugu | 0% | 2.6% | | | |
+
+- The Hindi model cannot output the digit 1, so Hindi uses the Marathi model first (`mar+hin`).
+- Known mistake: a danda right after a number (2026।) can be read as 1 (20261).
+- Not included yet: Odia, Assamese, Nepali, Sanskrit, Urdu, Sindhi (models exist), and handwriting (Nudi has Kannada).
+
+## In Nudi but missing in Bhasini
+
+| # | Feature | What Nudi has | Effort for Bhasini |
+|---|---|---|---|
+| 1 | Dictionary | English ⇄ Kannada (Alar plus science terms), on web and Android | Medium per language; needs openly licensed data |
+| 2 | Thesaurus | Kannada synonyms | Medium; builds on the dictionary |
+| 3 | OCR scanner | Photo, scan or camera to text, on the device (Tesseract) | Low to medium; check model coverage per language |
+| 4 | Handwriting recognition (beta) | Custom Kannada letter model | High; one model per script |
+| 5 | Spell check | Underlines, corrections, personal words, ~438,000-line word list | Medium to high per language |
+| 6 | Word suggestions on the mobile keyboard | Android and iOS | Medium; can share word lists with spell check |
+| 7 | Legacy font ⇄ Unicode | Nudi/Baraha ASCII, both directions | Started with Kruti Dev; one mapping per font family |
+| 8 | Document converter | Word, Excel, PDF and text; Word and Excel keep formatting | Medium |
+| 9 | On-device speech-to-text | Bundled Whisper model | Medium; accuracy varies by language |
+| 10 | Word analysis | Splits suffixes and compounds for dictionary lookup | High; rules per language |
+| 11 | iOS, macOS and Linux apps | All three, including an iOS keyboard | Mac/Linux: low to medium. iOS: high |
+| 12 | Native fonts in the editor | 7 selectable Kannada fonts | Low |
+| 13 | Richer formatting | Images, video, formulas, code blocks, sub/superscript | Low |
+| 14 | Smaller items | Paste button, translation progress and cancel | Low |
+
+## Ideas for Indian users
+
+**Everyday use**
+
+1. WhatsApp tools: clean up Hinglish or Tanglish text; greeting cards and stickers in any script.
+2. Read aloud in Indian languages, for low-literacy and visually impaired users.
+3. Point the camera at a sign or form to read, translate and hear it.
+4. Script to Roman, for people who speak a language but can't read its script.
+5. Voice notes to text, with translation.
+
+**Government, legal and office**
+
+6. Letter templates: RTI, police complaint, affidavit, rent agreement, leave letter, panchayat application.
+7. More legacy fonts to Unicode: Bamini, Shree-Lipi, Nudi/Baraha and others.
+8. Amount in words using lakh and crore, for cheques and invoices.
+9. Bilingual documents, with English and the local language side by side.
+10. Mail merge for notices and invitations.
+
+**Students and jobs**
+
+11. Typing tutor and exam practice for SSC, CPCT and state typing tests, with speed, accuracy and certificates.
+12. Learn to write letters with stroke tracing.
+13. Simple explanations of textbook passages in the mother tongue.
+
+**Business**
+
+14. GST invoices, menus and price lists in local languages.
+15. Product listing translator for online sellers.
+16. Name matching across scripts (Naveen = नवीन = ನವೀನ್) for customer records.
+17. Typing widget that adds Indic input to any website with one script tag.
+
+**Culture and creators**
+
+18. Wedding and festival invitations with regional designs.
+19. Panchang and regional calendars.
+20. Subtitles for Reels and YouTube.
+21. Poetry and shloka tools: metre checker, and one text shown in several scripts.

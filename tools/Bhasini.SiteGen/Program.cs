@@ -63,6 +63,14 @@ foreach (var page in ApiPages.All)
     Directory.CreateDirectory(dir);
     File.WriteAllText(Path.Combine(dir, "index.html"), ApiPages.Render(site, page));
 }
+
+// Language tools: /hindi/, /hindi/kruti-dev-to-unicode/, …
+foreach (var (path, html) in ToolPages.RenderAll(site, root))
+{
+    var dir = Path.Combine(root, path.Trim('/'));
+    Directory.CreateDirectory(dir);
+    File.WriteAllText(Path.Combine(dir, "index.html"), html);
+}
 var apiHubPath = Path.Combine(root, "api", "index.html");
 File.WriteAllText(apiHubPath, Pages.Replace(File.ReadAllText(apiHubPath), ApiPages.HubPlaceholder, ApiPages.HubLinks()));
 
@@ -75,7 +83,7 @@ File.WriteAllText(Path.Combine(root, "404.html"), notFound);
 
 File.WriteAllText(Path.Combine(root, "sitemap.xml"), Pages.Sitemap(site));
 
-Console.WriteLine($"Wrote {SitePages.All.Count} landing pages, {ApiPages.All.Count} API pages, index.html, 404.html and sitemap.xml to {root}");
+Console.WriteLine($"Wrote {SitePages.All.Count} landing pages, {ApiPages.All.Count} API pages, {ToolPages.All.Count} tool pages, index.html, 404.html and sitemap.xml to {root}");
 return 0;
 
 namespace Bhasini.SiteGen
@@ -375,6 +383,7 @@ namespace Bhasini.SiteGen
                 b.Append($"<li><a href=\"{p.Path}\">{H(p.Language!.Name)} voice typing</a></li>");
             }
             b.Append("<li><a href=\"/indian-script-converter/\">Indian script converter</a></li>");
+            foreach (var t in ToolPages.All) b.Append(ToolPages.Link(t));
             b.Append("<li><a href=\"/mcp/\">MCP server for AI assistants<small>Claude, ChatGPT Codex, Cursor</small></a></li></ul>");
 
             b.Append(Faq(new List<(string, string)>
@@ -442,6 +451,7 @@ namespace Bhasini.SiteGen
                 var label = p.Kind == SitePageKind.EnglishTo ? $"English to {l.Name} typing" : $"{l.Name} {KindLabels[p.Kind]}";
                 b.Append($"<li><a href=\"{p.Path}\">{H(label)}</a></li>");
             }
+            foreach (var t in ToolPages.All.Where(t => t.Language == l)) b.Append(ToolPages.Link(t));
             b.Append("<li><a href=\"/indian-script-converter/\">Indian script converter</a></li></ul>");
             b.Append("<h2>Other Indian languages</h2>");
             b.Append(LanguageLinks());
@@ -550,6 +560,8 @@ namespace Bhasini.SiteGen
                     _ => "0.7",
                 });
             }
+            foreach (var l in ToolPages.Languages) Url(ToolPages.HubPath(l), "monthly", "0.8");
+            foreach (var t in ToolPages.All) Url(t.Path, "monthly", "0.9");
             Url("/api/", "weekly", "0.8");
             foreach (var p in ApiPages.All) Url(p.Path, "monthly", "0.7");
             Url("/mcp/", "monthly", "0.6");

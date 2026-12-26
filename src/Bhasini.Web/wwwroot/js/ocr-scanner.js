@@ -19,6 +19,9 @@
     // likely straight after a letter.
     const ZERO_AS_ANUSVARA = [[/(?<=[అ-హా-ౌ])౦/g, 'ం'], [/(?<=[ಅ-ಹಾ-ೌೞೠೡ])೦/g, 'ಂ'], [/(?<=[അ-ഹാ-ൌ])൦/g, 'ം']];
 
+    // The Odia model writes the danda as "|".
+    const BAR_AS_DANDA = /(?<=[\u0900-\u0B7F][ \t]*)\|/g;
+
     function init(tool) {
         const $ = sel => tool.querySelector(sel);
         const language = tool.dataset.language;
@@ -373,7 +376,7 @@
         async function getWorker(langs) {
             if (worker && workerLangs === langs) return worker;
             if (worker) { await worker.terminate().catch(() => { }); worker = null; }
-            say(`Loading the ${language} reader (5 to 8 MB, only the first time)…`);
+            say(`Loading the ${language} reader (${tool.dataset.size}, only the first time)…`);
             const w = await Tesseract.createWorker(langs.split('+'), Tesseract.OEM.LSTM_ONLY, {
                 workerPath: LIB + 'worker.min.js',
                 corePath: LIB,
@@ -422,6 +425,7 @@
             let t = text.normalize('NFC')
                 .replace(/\r/g, '')
                 .replace(SPACE_BEFORE_MARK, '')
+                .replace(BAR_AS_DANDA, '।')
                 .replace(/\u200C(?!\p{L})/gu, '')   // invisible joiner the models add after a final virama
                 .replace(/[ \t]+$/gm, '')
                 .replace(/\n{3,}/g, '\n\n')

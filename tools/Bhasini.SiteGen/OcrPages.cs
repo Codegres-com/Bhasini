@@ -9,7 +9,8 @@ namespace Bhasini.SiteGen
     internal static class OcrPages
     {
         // Language code, Tesseract model, and Article 1 of the Universal Declaration of Human Rights as
-        // the text of the sample page.
+        // the text of the sample page. Assamese, Odia, Konkani, Bodo and Dogri are machine translations
+        // (IndicTrans2); the others are the published ones.
         private static readonly (string Code, string Model, string Sample)[] Languages =
         {
             // The Hindi model never outputs the digit 1 (125 becomes 25). The Marathi model reads the same
@@ -23,9 +24,24 @@ namespace Bhasini.SiteGen
             ("gu", "guj", "પ્રતિષ્ઠા અને અધિકારોની દૃષ્ટિએ સર્વ માનવો જન્મથી સ્વતંત્ર અને સમાન હોય છે. તેમનામાં વિચારશક્તિ અને અંતઃકરણ હોય છે અને તેમણે પરસ્પર બંધુત્વની ભાવનાથી વર્તવું જોઇએ."),
             ("ml", "mal", "മനുഷ്യരെല്ലാവരും തുല്യാവകാശങ്ങളോടും അന്തസ്സോടും സ്വാതന്ത്ര്യത്തോടുംകൂടി ജനിച്ചിട്ടുള്ളവരാണ്. അന്യോന്യം ഭ്രാതൃഭാവത്തോടെ പെരുമാറുവാനാണ് മനുഷ്യന് വിവേകബുദ്ധിയും മനസാക്ഷിയും സിദ്ധമായിരിക്കുന്നത്."),
             ("pa", "pan", "ਸਾਰਾ ਮਨੁੱਖੀ ਪਰਿਵਾਰ ਆਪਣੀ ਮਹਿਮਾ, ਸ਼ਾਨ ਅਤੇ ਹੱਕਾਂ ਦੇ ਪੱਖੋਂ ਜਨਮ ਤੋਂ ਹੀ ਆਜ਼ਾਦ ਹੈ ਅਤੇ ਸੁਤੇ ਸਿੱਧ ਸਾਰੇ ਲੋਕ ਬਰਾਬਰ ਹਨ। ਉਨ੍ਹਾਂ ਸਭਨਾ ਨੂੰ ਤਰਕ ਅਤੇ ਜ਼ਮੀਰ ਦੀ ਸੌਗਾਤ ਮਿਲੀ ਹੋਈ ਹੈ।"),
+            // The Assamese model alone misreads some fonts; with Bengali second it does not.
+            ("as", "asm+ben", "সকলো মানুহে স্বাধীনভাৱে আৰু মৰ্যাদা আৰু অধিকাৰত সমানভাৱে জন্মগ্ৰহণ কৰে। তেওঁলোক যুক্তি আৰু বিবেকৰে সমৃদ্ধ আৰু ভাতৃত্ববোধৰ মনোভাৱেৰে ইজনে সিজনৰ প্ৰতি আচৰণ কৰা উচিত।"),
+            ("or", "ori", "ସମସ୍ତ ମଣିଷ ଜନ୍ମରୁ ସ୍ୱାଧୀନ ଏବଂ ମର୍ଯ୍ୟାଦା ଓ ଅଧିକାରରେ ସମାନ। ସେମାନେ ବୁଦ୍ଧି ଓ ବିବେକରେ ପରିପୂର୍ଣ୍ଣ ଏବଂ ଭାଇଚାରାର ଭାବନାରେ ପରସ୍ପର ପ୍ରତି କାର୍ଯ୍ୟ କରିବା ଉଚିତ।"),
+            ("ne", "nep", "सबै व्यक्ति हरू जन्मजात स्वतन्त्र हुन ती सबैको समान अधिकार र महत्व छ। निजहरूमा विचार शक्ति र सद्धिचार भएकोले निजहरूले आपसमा भातृत्वको भावना बाट व्यवहार गर्नु पर्छ।"),
+            // Devanagari is Tesseract's model for the whole script. The Sanskrit model reads १ as ९ in some
+            // numbers, and the Nepali one cannot output the dot in ड़ and ढ़, which Maithili needs.
+            ("sa", "Devanagari", "सर्वे मानवाः स्वतन्त्राः समुत्पन्नाः वर्तन्ते अपि च, गौरवदृशा अधिकारदृशा च समानाः एव वर्तन्ते। एते सर्वे चेतना-तर्क-शक्तिभ्यां सुसम्पन्नाः सन्ति। अपि च, सर्वेऽपि बन्धुत्व-भावनया परस्परं व्यवहरन्तु।"),
+            ("mai", "Devanagari", "सभ मानव जन्मतः स्वतन्त्र अछि तथा गरिमा आʼ अधिकारमे समान अछि। सभकेँ अपन–अपन बुद्धि आʼ विवेक छैक आओर सभकेँ एक दोसराक प्रति सौहार्दपूर्ण व्यवहार करबाक चाही।"),
+            // No models of their own: the Marathi and Hindi models read the same script.
+            ("kok", "mar", "सगळे मनीस स्वतंत्रपणान जल्माक येतात आनी प्रतिश्ठा आनी हक्कांत समान आसतात. तांकां तर्क आनी विवेक मेळटा आनी तांणी एकामेकां कडेन भावभावनेच्या भावनेने वागपाक जाय."),
+            ("brx", "mar+hin", "गासैबो मानसियानो उदां आरो मान आरो मोनथायाव समान महरै जोनोम जायो। बिसोरहा सुबुरुन आरो गोसोआरि गुन दं आरो बिसोर सासेया सासेनि फारसे बिदा-फंबायनि थुलुंगाजों खामानि मावनो नांगौ।"),
+            ("doi", "mar+hin", "सारे इन्सान जनम कोला गै आजाद न ते सम्मान ते हक्कें च बराबर न। ओह् तर्क ते अंतरात्मा कन्नै संपन्न न ते उʼनें गी इक दुए दे प्रति भाईचारे दी भावना कन्नै बर्ताव करना चाहिदा।"),
         };
 
         public static IEnumerable<ToolPage> All => Languages.Select(x => Page(LanguageCatalog.Get(x.Code), x.Model, x.Sample));
+
+        // The reader (4 MB) plus the language's models.
+        private static string DownloadSize(string model) => model == "Devanagari" ? "about 12 MB" : "5 to 8 MB";
 
         private static string H(string s) => Pages.H(s);
 
@@ -42,8 +58,8 @@ namespace Bhasini.SiteGen
                     ($"Can I convert a {l.Name} PDF to text?", "Yes. Add the PDF and each page is scanned in order. A PDF with a password must be saved without it first."),
                     ($"Can it read handwritten {l.Name}?", "No. It reads printed and typed text only."),
                     ($"What if the page mixes {l.Name} and English?", $"Choose \"{l.Name} + English\" as the language before you scan."),
-                    ("How accurate is it?", "Clear, straight pages in ordinary fonts read best. Blur, shadows, decorative fonts and old print cause mistakes. Always check names, numbers and dates." + (l.FontClass == "script-deva" ? " A full stop (।) right after a number can be read as 1." : "") + ""),
-                    ("Are my documents uploaded?", "No. The scanner runs in your browser, and your images never leave your device. The first scan downloads the reader, 5 to 8 MB."),
+                    ("How accurate is it?", "Clear, straight pages in ordinary fonts read best. Blur, shadows, decorative fonts and old print cause mistakes. Always check names, numbers and dates." + (l.FontClass == "script-deva" ? " A full stop (।) right after a number can be read as 1." : "") + (l.Code == "or" ? " A full stop (।) right after a letter can be read as the vowel sign ା." : "")),
+                    ("Are my documents uploaded?", $"No. The scanner runs in your browser, and your images never leave your device. The first scan downloads the reader, {DownloadSize(model)}."),
                 },
             };
 
@@ -53,7 +69,7 @@ namespace Bhasini.SiteGen
             var words = string.Join("", l.Examples().Select(e => $"<li>{Pages.Native(l, Bhasini.Core.Scripts.ScriptConverter.FromRoman(e.Keys, l))} ({H(e.Meaning)})</li>"));
             return $"""
                 <p class="lead">Turn photos, scans and PDFs of printed {name} ({Pages.Native(l, l.NativeName)}) into text you can edit, copy and search. Free, and your pages stay on your device.</p>
-                <section class="converter scanner" data-language="{name}" data-sample="{H(sample)}" aria-label="{name} document scanner">
+                <section class="converter scanner" data-language="{name}" data-sample="{H(sample)}" data-size="{DownloadSize(model)}" aria-label="{name} document scanner">
                 <div class="drop" data-drop>
                 <div class="row scan-add">
                 <label class="file-button">Choose images or PDF<input type="file" accept="image/*,application/pdf,.pdf" multiple data-file /></label>

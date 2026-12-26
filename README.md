@@ -57,8 +57,8 @@ Plus English (no transliteration).
   (Bengali) and [Preeti](https://bhasini.com/nepali/preeti-to-unicode/) (Nepali).
 - **Hindi typing test** with Remington GAIL and InScript, exam timings and a list of mistakes, at
   [`/hindi/typing-test/`](https://bhasini.com/hindi/typing-test/).
-- **OCR**: photos, scans and PDFs to text in Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam
-  and Punjabi, at `/<language>/ocr/` ([Hindi](https://bhasini.com/hindi/ocr/)). Website only, on the device.
+- **OCR**: photos, scans and PDFs to text in Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam,
+  Punjabi, Assamese, Odia, Nepali, Sanskrit, Maithili, Konkani, Bodo and Dogri, at `/<language>/ocr/` ([Hindi](https://bhasini.com/hindi/ocr/)). Website only, on the device.
 - Open `.txt` / `.docx`, save as `.docx`, `.txt` or `.html`. Settings are remembered per browser.
 
 ## How it works

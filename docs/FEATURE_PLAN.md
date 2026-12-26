@@ -20,7 +20,8 @@ for Indian users. API products are planned separately in [LANGUAGE_API_PLAN.md](
 |---|---|---|---|
 | 1 | Legacy font ⇄ Unicode, starting with Kruti Dev 010 | `/hindi/kruti-dev-to-unicode/`, `/hindi/unicode-to-kruti-dev/` | Built |
 | 2 | Word (`.docx`) files in the legacy font converter, keeping formatting | same pages | Built |
-| 3 | OCR scanner for printed text: Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam, Punjabi | `/<language>/ocr/` | Built |
+| 3 | OCR scanner for printed text: Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam, Punjabi, Assamese, Odia, Nepali, Sanskrit, Maithili, Konkani, Bodo, Dogri | `/<language>/ocr/` | Built |
+| | OCR for Urdu, Sindhi, Santali, Manipuri, Kashmiri: needs models of our own, see the OCR notes | `/<language>/ocr/` | Planned |
 | 4 | Typing test and exam practice: Hindi on Remington GAIL and InScript | `/hindi/typing-test/` | Built |
 | | Typing test for other languages; step-by-step lessons | `/<language>/typing-test/` | Planned |
 | 5 | More old fonts ⇄ Unicode, text and Word files: Bamini, Nudi/Baraha, Bijoy, Preeti | `/tamil/bamini-to-unicode/`, `/kannada/nudi-to-unicode/`, `/bengali/bijoy-to-unicode/`, `/nepali/preeti-to-unicode/` and the reverse `unicode-to-…` pages | Built |
@@ -53,7 +54,33 @@ phone photo. Real paper will be worse; test with real pages before relying on th
 
 - The Hindi model cannot output the digit 1, so Hindi uses the Marathi model first (`mar+hin`).
 - Known mistake: a danda right after a number (2026।) can be read as 1 (20261).
-- Not included yet: Odia, Assamese, Nepali, Sanskrit, Urdu, Sindhi (models exist), and handwriting (Nudi has Kannada).
+- Not included yet: handwriting (Nudi has Kannada).
+
+The eight languages added later, measured on their live pages: the sample paragraph drawn by the page, and
+about 650 characters of Wikipedia text (Bodo and Dogri: the sample plus numbers) as a simulated phone photo.
+
+| Language | Models | Sample | Photo | Language | Models | Sample | Photo |
+|---|---|---|---|---|---|---|---|
+| Assamese | `asm+ben` | 0% | 1.8% | Maithili | `Devanagari` | 3.3% | 0.1% |
+| Odia | `ori` | 6.2% | 4.3% | Konkani | `mar` | 1.2% | 0.1% |
+| Nepali | `nep` | 0.6% | 0.2% | Bodo | `mar+hin` | 0.6% | 0% |
+| Sanskrit | `Devanagari` | 0% | 0.7% | Dogri | `mar+hin` | 1.2% | 1.7% |
+
+- Odia is the weakest: a danda straight after a letter is often read as ା.
+- `Devanagari` is `script/Devanagari` from tessdata_fast (8 MB). `san` read १ as ९ in some numbers, and `nep`
+  drops the dot of ड़ and ढ़. The other models come from npm `@tesseract.js-data`, 4.0.0_best_int.
+
+No published model reads these five well enough, so they have no page:
+
+| Language | Best model tried | Problem |
+|---|---|---|
+| Urdu | `urd` | Naskh 0.6 to 1%, but Nastaliq, the usual print style, 13 to 29% |
+| Sindhi | `snd`, `snd+urd`, `Arabic` | Letters 1 to 3%, but at least 4 in 24 numbers in Sindhi digits wrong |
+| Santali (Ol Chiki) | `sat` from indic-ocr (2016) | Letters about 2%, but it cannot output any digit: 1901 becomes letters |
+| Manipuri (Meetei Mayek) | `mni` from indic-ocr (2016) | 22 to 29%, no digits |
+| Kashmiri | `urd`, `Arabic` | 22 to 57%; the models lack ٲ ؠ ۄ and other Kashmiri letters |
+
+They need Tesseract models trained on drawn text (`lstmtraining`), with digits and several fonts per script.
 
 ### Old font notes
 

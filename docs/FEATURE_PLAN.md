@@ -23,7 +23,8 @@ for Indian users. API products are planned separately in [LANGUAGE_API_PLAN.md](
 | 3 | OCR scanner for printed text: Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam, Punjabi | `/<language>/ocr/` | Built |
 | 4 | Typing test and exam practice: Hindi on Remington GAIL and InScript | `/hindi/typing-test/` | Built |
 | | Typing test for other languages; step-by-step lessons | `/<language>/typing-test/` | Planned |
-| 5 | Word lists for Hindi, Tamil, Telugu, Bengali, Marathi: suggestions, spell check, dictionary | `/<language>/dictionary/`, `/<language>/spell-check/` | Planned |
+| 5 | More old fonts ⇄ Unicode, text and Word files: Bamini, Nudi/Baraha, Bijoy, Preeti | `/tamil/bamini-to-unicode/`, `/kannada/nudi-to-unicode/`, `/bengali/bijoy-to-unicode/`, `/nepali/preeti-to-unicode/` and the reverse `unicode-to-…` pages | Built |
+| 6 | Word lists for Hindi, Tamil, Telugu, Bengali, Marathi: suggestions, spell check, dictionary | `/<language>/dictionary/`, `/<language>/spell-check/` | Planned |
 
 ### Typing test notes
 
@@ -54,6 +55,21 @@ phone photo. Real paper will be worse; test with real pages before relying on th
 - Known mistake: a danda right after a number (2026।) can be read as 1 (20261).
 - Not included yet: Odia, Assamese, Nepali, Sanskrit, Urdu, Sindhi (models exist), and handwriting (Nudi has Kannada).
 
+### Old font notes
+
+- `js/legacy-fonts.js` holds the list of fonts. A new font needs an entry there, examples in
+  `tools/Bhasini.SiteGen/legacy-font-examples.json`, tests, and an entry in `LegacyFontPages.cs`.
+- Bamini, Bijoy and Preeti key tables come from MIT-licensed projects (`js/LEGACY-FONTS-NOTICE.txt`). Bamini and
+  Preeti were compared with a second published table. The Nudi converter and tables are copied from Kannada Nudi
+  Editor, so keep both in step.
+- Words from Wikipedia introductions, converted to the old font and back (December 2026): Tamil 2,899 of 2,899,
+  Kannada 2,875 of 2,875, Bengali 1,900 of 1,900, Nepali 2,623 of 2,627. This shows that both directions agree, not
+  that the font draws every rare joined letter as expected.
+- Not checked yet: documents that people really made in these fonts, and the results shown in the real Bamini,
+  SutonnyMJ and Preeti fonts.
+- Limits: Preeti has one key for visarga and colon, and Bamini one for ள and the end of ௌ; the converter decides
+  from the word. Shree-Lipi has a different layout for each font series, so it needs real samples first.
+
 ## In Nudi but missing in Bhasini
 
 | # | Feature | What Nudi has | Effort for Bhasini |
@@ -64,7 +80,7 @@ phone photo. Real paper will be worse; test with real pages before relying on th
 | 4 | Handwriting recognition (beta) | Custom Kannada letter model | High; one model per script |
 | 5 | Spell check | Underlines, corrections, personal words, ~438,000-line word list | Medium to high per language |
 | 6 | Word suggestions on the mobile keyboard | Android and iOS | Medium; can share word lists with spell check |
-| 7 | Legacy font ⇄ Unicode | Nudi/Baraha ASCII, both directions | Started with Kruti Dev; one mapping per font family |
+| 7 | Legacy font ⇄ Unicode | Nudi/Baraha ASCII, both directions | Built: Kruti Dev, Nudi/Baraha, Bamini, Bijoy and Preeti |
 | 8 | Document converter | Word, Excel, PDF and text; Word and Excel keep formatting | Medium |
 | 9 | On-device speech-to-text | Bundled Whisper model | Medium; accuracy varies by language |
 | 10 | Word analysis | Splits suffixes and compounds for dictionary lookup | High; rules per language |
@@ -86,7 +102,7 @@ phone photo. Real paper will be worse; test with real pages before relying on th
 **Government, legal and office**
 
 6. Letter templates: RTI, police complaint, affidavit, rent agreement, leave letter, panchayat application.
-7. More legacy fonts to Unicode: Bamini, Shree-Lipi, Nudi/Baraha and others.
+7. More legacy fonts to Unicode: Bamini, Nudi/Baraha, Bijoy and Preeti are built. Next: Shree-Lipi, Kantipur, PCS Nepali.
 8. Amount in words using lakh and crore, for cheques and invoices.
 9. Bilingual documents, with English and the local language side by side.
 10. Mail merge for notices and invitations.

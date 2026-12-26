@@ -14,6 +14,7 @@
     <Compile Include="..\..\src\Bhasini.Web\Site\SitePages.cs" Link="Site\SitePages.cs" />
     <!-- Also read by tests/js, which checks every example against the converter. -->
     <EmbeddedResource Include="krutidev-examples.json" LogicalName="krutidev-examples.json" />
+    <EmbeddedResource Include="legacy-font-examples.json" LogicalName="legacy-font-examples.json" />
     <EmbeddedResource Include="typing-examples.json" LogicalName="typing-examples.json" />
   </ItemGroup>
 

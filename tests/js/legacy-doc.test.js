@@ -86,6 +86,15 @@ const files = {
         para(run('Only English')),
     ]), false],
     nothing: [docx([para(run('fgUnh'))]), true],
+    // Words split between runs, and English in another font.
+    bamini: [docx([para(run('jk', font('Bamini')) + run('po; ng', `${font('Bamini')}<w:b/>`) + run('hpa', font('Bamini')) + run(' Tamil'))]), true, 'bamini'],
+    nudi: [docx([para(run('PÀ£Á', font('Nudi 01 e')) + run('ðlPÀ', `${font('Nudi 01 e')}<w:b/>`) + run(' state'))]), true, 'nudi'],
+    bijoy: [docx([para(run('evsjv‡', font('SutonnyMJ')) + run('`k', `${font('SutonnyMJ')}<w:b/>`) + run(' country'))]), true, 'bijoy'],
+    preeti: [docx([para(run('sfof', font('Preeti')) + run('{no', `${font('Preeti')}<w:b/>`) + run(' office'))]), true, 'preeti'],
+    toBamini: [docx([para(run('பெரிய, நாடு (big)'))]), false, 'bamini'],
+    toNudi: [docx([para(run('ಕರ್ನಾಟಕ (state)'))]), false, 'nudi'],
+    toBijoy: [docx([para(run('বাংলাদেশ। (country)'))]), false, 'bijoy'],
+    toPreeti: [docx([para(run('कार्यालय (office)'))]), false, 'preeti'],
     notWord: [Buffer.from('not a zip file, but long enough to look for one'), true],
 };
 
@@ -94,14 +103,14 @@ const results = browser ? runInBrowser() : {};
 function runInBrowser() {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'bhasini-docx-'));
     try {
-        const inputs = Object.fromEntries(Object.entries(files).map(([k, [data, toUnicode]]) => [k, [data.toString('base64'), toUnicode]]));
+        const inputs = Object.fromEntries(Object.entries(files).map(([k, [data, toUnicode, font = 'kruti-dev']]) => [k, [data.toString('base64'), toUnicode, font]]));
         const page = path.join(folder, 'test.html');
-        fs.writeFileSync(page, `<!DOCTYPE html><meta charset="utf-8"><script>${fs.readFileSync(path.join(js, 'krutidev.js'), 'utf8')}</script><script>${fs.readFileSync(path.join(js, 'legacy-doc.js'), 'utf8')}</script><pre></pre><script>
+        fs.writeFileSync(page, `<!DOCTYPE html><meta charset="utf-8">${['krutidev.js', 'nudi-converter.js', 'nudi-maps.js', 'legacy-fonts.js'].map(f => `<script>${fs.readFileSync(path.join(js, f), 'utf8')}</script>`).join('')}<script>${fs.readFileSync(path.join(js, 'legacy-doc.js'), 'utf8')}</script><pre></pre><script>
             (async () => {
                 const out = {};
-                for (const [name, [data, toUnicode]] of Object.entries(${JSON.stringify(inputs)})) {
+                for (const [name, [data, toUnicode, font]] of Object.entries(${JSON.stringify(inputs)})) {
                     try {
-                        const { blob, count } = await LegacyDoc.convertDocx(Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer, toUnicode);
+                        const { blob, count } = await LegacyDoc.convertDocx(Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer, toUnicode, LegacyFonts[font]);
                         const bytes = blob ? new Uint8Array(await blob.arrayBuffer()) : [];
                         out[name] = { count, file: btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) };
                     } catch (e) { out[name] = { error: e.message }; }
@@ -110,7 +119,7 @@ function runInBrowser() {
             })();
         </script>`);
         const dom = execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', `--user-data-dir=${path.join(folder, 'profile')}`,
-            '--virtual-time-budget=10000', '--dump-dom', pathToFileURL(page).href], { encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
+            '--virtual-time-budget=200000', '--dump-dom', pathToFileURL(page).href], { encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
         const match = /RESULT([A-Za-z0-9+/=]+)END/.exec(dom);
         assert.ok(match, 'the browser page did not finish');
         return JSON.parse(Buffer.from(match[1], 'base64').toString());
@@ -148,6 +157,19 @@ test('Word files', { skip: browser ? false : 'no Chrome or Edge found' }, async 
         assert.deepEqual(paragraphs('legacy').map(textOf), [
             'हिन्दी means Hindi.', 'भारत सरकार', 'राष्ट्रीय आर्थिक नीति', 'नाम राम है।', 'पदवेतनकुल', 'प्रकार', 'नियम', 'कुल योग', 'नयापुराना',
         ].map(nfd));
+    });
+
+    await t.test('Other old fonts convert both ways', () => {
+        const text = name => textOf(paragraphs(name)[0]);
+        assert.equal(text('bamini'), nfd('தமிழ் பெரிய Tamil'));
+        assert.equal(text('nudi'), nfd('ಕರ್ನಾಟಕ state'));
+        assert.equal(text('bijoy'), nfd('বাংলাদেশ country'));
+        assert.equal(text('preeti'), nfd('कार्यालय office'));
+        for (const [name, old, rest] of [['toBamini', 'nghpa> ehL', ' (big)'], ['toNudi', 'PÀ£ÁðlPÀ', ' (state)'], ['toBijoy', 'evsjv‡`k|', ' (country)'], ['toPreeti', 'sfof{no', ' (office)']]) {
+            assert.equal(text(name).replace(/&gt;/g, '>'), nfd(old + rest));
+            assert.match(paragraphs(name)[0], /w:ascii="(Bamini|Nudi 01 e|SutonnyMJ|Preeti)"/);
+        }
+        for (const name of ['bamini', 'nudi', 'bijoy', 'preeti']) assert.doesNotMatch(part(name, 'word/document.xml'), /Bamini|Nudi 01|SutonnyMJ|Preeti/);
     });
 
     await t.test('formatting is kept', () => {

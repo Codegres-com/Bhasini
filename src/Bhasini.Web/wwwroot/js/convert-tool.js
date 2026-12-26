@@ -1,13 +1,11 @@
 /*
- * Text and Word file converter widget on the tool pages: <section class="converter" data-direction="to-unicode | from-unicode">.
- * Uses js/krutidev.js and js/legacy-doc.js. Text and files stay on the device.
+ * Text and Word file converter widget on the tool pages: <section class="converter" data-font="bamini"
+ * data-direction="to-unicode | from-unicode">. Uses js/legacy-fonts.js and js/legacy-doc.js. Text and files stay on the device.
  */
 (function () {
     'use strict';
 
-    const KRUTI = 'to-unicode';
-
-    // Old Kruti Dev files are saved as ANSI (Windows-1252); newer ones may be UTF-8 or UTF-16.
+    // Old files are saved as ANSI (Windows-1252); newer ones may be UTF-8 or UTF-16.
     function decode(buffer) {
         const bytes = new Uint8Array(buffer);
         if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(buffer);
@@ -16,7 +14,7 @@
         catch { return new TextDecoder('windows-1252').decode(buffer); }
     }
 
-    // Tools that expect Kruti Dev read ANSI. Null when the text has a character ANSI lacks.
+    // Tools that expect an old font read ANSI. Null when the text has a character ANSI lacks.
     function encodeAnsi(text) {
         const table = new Map(Array.from(new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, n) => n)), (ch, n) => [ch, n]));
         const bytes = Array.from(text, ch => table.get(ch));
@@ -32,21 +30,23 @@
     }
 
     function init(tool) {
-        const toUnicode = tool.dataset.direction === KRUTI;
+        const toUnicode = tool.dataset.direction === 'to-unicode';
+        const font = LegacyFonts[tool.dataset.font];
+        const slug = tool.dataset.font, script = new RegExp(`[${font.script}]`, 'g');
         const $ = name => tool.querySelector(`[data-${name}]`);
         const input = $('in'), output = $('out'), status = $('status');
 
         function convert() {
             const text = input.value;
-            output.value = toUnicode ? KrutiDev.toUnicode(text) : KrutiDev.fromUnicode(text);
+            output.value = toUnicode ? (font.pastedToUnicode || font.toUnicode)(text) : font.fromUnicode(text);
             $('copy').disabled = $('save').disabled = !text;
             status.textContent = '';
             if (!text) return;
-            if (toUnicode && (text.match(/[\u0900-\u097F]/g) || []).length > text.length / 3) {
-                status.textContent = 'This text is already Unicode Hindi, so it does not need converting.';
+            if (toUnicode && (text.match(script) || []).length > text.length / 3) {
+                status.textContent = `This text is already Unicode ${font.language}, so it does not need converting.`;
             } else if (!toUnicode) {
-                const odd = KrutiDev.unsupported(text);
-                if (odd.length) status.textContent = `Kruti Dev has no key for: ${odd.slice(0, 12).join(' ')}${odd.length > 12 ? ' …' : ''}. Set these in another font.`;
+                const odd = font.unsupported(text);
+                if (odd.length) status.textContent = `${font.name} has no key for: ${odd.slice(0, 12).join(' ')}${odd.length > 12 ? ' …' : ''}. Set these in another font.`;
             }
         }
 
@@ -57,12 +57,12 @@
         $('copy').addEventListener('click', async () => {
             try { await navigator.clipboard.writeText(output.value); }
             catch { output.select(); document.execCommand('copy'); }
-            status.textContent = toUnicode ? 'Copied.' : 'Copied. Paste it, then choose the Kruti Dev 010 font.';
+            status.textContent = toUnicode ? 'Copied.' : `Copied. Paste it, then choose the ${font.font} font.`;
         });
 
         $('save').addEventListener('click', () => {
             const body = (!toUnicode && encodeAnsi(output.value)) || output.value;
-            download(new Blob([body], { type: 'text/plain' }), toUnicode ? 'unicode-hindi.txt' : 'kruti-dev.txt');
+            download(new Blob([body], { type: 'text/plain' }), toUnicode ? `unicode-${font.language.toLowerCase()}.txt` : `${slug}.txt`);
         });
 
         // ---- Files ----
@@ -87,14 +87,14 @@
             }
             fileStatus.textContent = `Converting ${file.name}…`;
             try {
-                const { blob, count } = await LegacyDoc.convertDocx(await file.arrayBuffer(), toUnicode);
+                const { blob, count } = await LegacyDoc.convertDocx(await file.arrayBuffer(), toUnicode, font);
                 if (!count) {
                     fileStatus.textContent = toUnicode
-                        ? 'No text in a Kruti Dev font was found in this file, so there is nothing to convert.'
-                        : 'No Hindi (Unicode) text was found in this file, so there is nothing to convert.';
+                        ? `No text in a ${font.name} font was found in this file, so there is nothing to convert.`
+                        : `No ${font.language} (Unicode) text was found in this file, so there is nothing to convert.`;
                     return;
                 }
-                converted = { blob, name: file.name.replace(/\.docx$/i, toUnicode ? ' (Unicode).docx' : ' (Kruti Dev).docx') };
+                converted = { blob, name: file.name.replace(/\.docx$/i, toUnicode ? ' (Unicode).docx' : ` (${font.name}).docx`) };
                 fileStatus.textContent = `${file.name} is converted. Check the new file before you delete the old one.`;
                 saveDocx.hidden = false;
             } catch (error) {

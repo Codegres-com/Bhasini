@@ -52,6 +52,9 @@ Plus English (no transliteration).
 - **Dictation** through the browser's speech recognition (Chrome and Edge, where the locale is supported).
 - **Kruti Dev ⇄ Unicode** converter at [/hindi/kruti-dev-to-unicode/](https://bhasini.com/hindi/kruti-dev-to-unicode/)
   and [/hindi/unicode-to-kruti-dev/](https://bhasini.com/hindi/unicode-to-kruti-dev/), for text and Word files, on the device.
+- **More old fonts ⇄ Unicode**, the same way: [Bamini](https://bhasini.com/tamil/bamini-to-unicode/) (Tamil),
+  [Nudi and Baraha](https://bhasini.com/kannada/nudi-to-unicode/) (Kannada), [Bijoy/SutonnyMJ](https://bhasini.com/bengali/bijoy-to-unicode/)
+  (Bengali) and [Preeti](https://bhasini.com/nepali/preeti-to-unicode/) (Nepali).
 - **Hindi typing test** with Remington GAIL and InScript, exam timings and a list of mistakes, at
   [`/hindi/typing-test/`](https://bhasini.com/hindi/typing-test/).
 - **OCR**: photos, scans and PDFs to text in Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam
@@ -95,7 +98,7 @@ dotnet test
 ```
 
 ```bash
-node --test tests/js/krutidev.test.js tests/js/legacy-doc.test.js
+node --test tests/js/*.test.js
 ```
 
 Landing and tool pages are not served by `dotnet run`. To see them, publish, generate, and serve `publish/wwwroot`:

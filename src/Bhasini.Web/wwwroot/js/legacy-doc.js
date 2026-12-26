@@ -1,20 +1,20 @@
 /*
- * Converts Word documents (.docx) between Kruti Dev and Unicode in the browser, keeping formatting.
+ * Converts Word documents (.docx) between an old font (js/legacy-fonts.js) and Unicode in the browser, keeping formatting.
  *
- *   LegacyDoc.convertDocx(arrayBuffer, toUnicode) -> Promise<{ blob, count }>
+ *   LegacyDoc.convertDocx(arrayBuffer, toUnicode, LegacyFonts.bamini) -> Promise<{ blob, count }>
  *
- * - To Unicode: only text shown in a Kruti Dev font changes, so English in other fonts is untouched.
- * - From Unicode: only Devanagari changes, and it gets the Kruti Dev 010 font.
+ * - To Unicode: only text shown in the old font changes, so English in other fonts is untouched.
+ * - From Unicode: only the language's own letters change, and they get the old font.
  * `count` is the number of passages converted; 0 means the document had nothing to convert.
- * Needs js/krutidev.js. Grew out of js/nudiDocConverter.js in Kannada Nudi Editor.
+ * Grew out of js/nudiDocConverter.js in Kannada Nudi Editor.
  */
 (function (global) {
     'use strict';
 
     const UNICODE_FONT = 'Nirmala UI';
-    const LEGACY_FONT = 'Kruti Dev 010';
-    // DevLys 010 has the same key layout as Kruti Dev 010.
-    const isLegacyFont = font => !!font && /^\s*(kruti\s*dev|dev\s*lys)/i.test(font) && !/unicode/i.test(font);
+    // The entry of js/legacy-fonts.js in use. Set by convertDocx.
+    let legacy = null;
+    const isLegacyFont = font => !!font && legacy.isFont(font);
 
     const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -232,7 +232,7 @@
         }
 
         // Word keeps separate bold, italic and size for Hindi (complex script) and for the Latin
-        // characters that Kruti Dev is made of. The text changes sides, so its formatting must too.
+        // characters that old fonts are made of. The text changes sides, so its formatting must too.
         switchScript(rPr, paragraphStyle, toUnicode) {
             for (const [latin, complex] of [['b', 'bCs'], ['i', 'iCs'], ['sz', 'szCs']]) {
                 const [from, to] = toUnicode ? [latin, complex] : [complex, latin];
@@ -261,12 +261,12 @@
         }
     }
 
-    // ---- Kruti Dev -> Unicode ----
+    // ---- Old font -> Unicode ----
 
     const ansi = code => new TextDecoder('windows-1252').decode(Uint8Array.of(code & 0xFF));
     // Word can store characters of an old font at U+F020 to U+F0FF.
     const legacyText = s => s.replace(/[\uF020-\uF0FF]/g, ch => ansi(ch.charCodeAt(0)));
-    const convert = s => global.KrutiDev.toUnicode(legacyText(s));
+    const convert = s => legacy.toUnicode(legacyText(s));
 
     // Insert > Symbol writes w:sym instead of text.
     function symbolsToText(root) {
@@ -276,18 +276,18 @@
             setText(t, ansi(parseInt(attr(sym, 'char'), 16)));
             const r = sym.parentElement;
             // The symbol's font may differ from its run's font.
-            setFonts(put(ensureRPr(r), 'rFonts'), LEGACY_FONT);
+            setFonts(put(ensureRPr(r), 'rFonts'), legacy.font);
             sym.replaceWith(t);
         }
     }
 
     // True when the text can be cut between a and b: converting the halves gives the same as the
-    // whole, and the second half does not begin inside a Hindi letter group.
+    // whole, and the second half does not begin inside a letter group.
     function canCut(before, after) {
         const a = /\S*$/.exec(before)[0], b = /^\S*/.exec(after)[0];
         if (!a || !b) return true;
         const left = convert(a), right = convert(b);
-        return convert(a + b) === left + right && !/^[\u0900-\u0903\u093A-\u094F]/.test(right) && !/्$/.test(left);
+        return convert(a + b) === left + right && !/^[\p{M}\u200C\u200D]/u.test(right) && !/[्্்್][\u200C\u200D]?$/.test(left);
     }
 
     // Converts neighbouring runs. A word split between runs goes whole into the first of them; the
@@ -328,14 +328,14 @@
             let group = [];
             const flush = () => { convertRuns(group).forEach(finish); group = []; };
             for (const r of runsOf(p)) {
-                const legacy = isLegacyFont(styles.font(kid(r, 'rPr'), style));
+                const isOld = isLegacyFont(styles.font(kid(r, 'rPr'), style));
                 const hasText = texts(r).length > 0;
-                if (legacy && hasText && isPlain(r) && (!group.length || texts(group[0])[0].localName === texts(r)[0].localName)) {
+                if (isOld && hasText && isPlain(r) && (!group.length || texts(group[0])[0].localName === texts(r)[0].localName)) {
                     group.push(r);
                     continue;
                 }
                 flush();
-                if (!legacy || !hasText) continue;
+                if (!isOld || !hasText) continue;
                 if (isPlain(r)) { group.push(r); continue; }
                 // Text mixed with tabs, line breaks or pictures: they already separate it.
                 texts(r).forEach(t => setText(t, convert(t.textContent)));
@@ -357,20 +357,23 @@
         }
     }
 
-    // Styles and paragraph marks that name Kruti Dev, so that new typing and lists use Unicode.
+    // Styles and paragraph marks that name the old font, so that new typing and lists use Unicode.
     function replaceLegacyFonts(doc) {
         for (const f of all(doc, 'rFonts')) {
             if (['ascii', 'hAnsi', 'cs', 'eastAsia'].some(a => isLegacyFont(attr(f, a)))) setFonts(f, UNICODE_FONT);
         }
     }
 
-    // ---- Unicode -> Kruti Dev ----
+    // ---- Unicode -> old font ----
 
-    // A Devanagari stretch with the spaces and punctuation between its words. ॐ has no Kruti Dev key.
-    const HINDI = '[\\u0900-\\u094F\\u0951-\\u097F\\u200C\\u200D]';
-    const STRETCH = new RegExp(`(${HINDI}+(?:[ \\u00A0.,;:?!()/'"‘’“”–-]+${HINDI}+)*)`);
+    // A stretch of the language's letters with the spaces and punctuation between its words.
+    function stretch() {
+        const letters = `[${legacy.script}\\u200C\\u200D]`;
+        return new RegExp(`(${letters}+(?:[ \\u00A0.,;:?!()/'"‘’“”–-]+${letters}+)*)`);
+    }
 
     function partFromUnicode(doc, styles) {
+        const STRETCH = stretch();
         let count = 0;
         for (const p of all(doc, 'p')) {
             tidy(p);
@@ -388,16 +391,16 @@
                 for (const child of Array.from(r.children)) {
                     if (child === rPr) continue;
                     if (!isW(child, 't') && !isW(child, 'delText')) { add(child); continue; }
-                    // split() with a capturing group puts the Hindi stretches at odd positions.
+                    // split() with a capturing group puts the stretches at odd positions.
                     child.textContent.split(STRETCH).forEach((piece, n) => {
                         if (!piece) return;
                         const t = make(doc, child.localName);
-                        setText(t, n % 2 ? global.KrutiDev.fromUnicode(piece) : piece);
+                        setText(t, n % 2 ? legacy.fromUnicode(piece) : piece);
                         const run = add(t);
                         if (n % 2 === 0) return;
                         const format = ensureRPr(run);
                         styles.switchScript(format, style, false);
-                        setFonts(put(format, 'rFonts'), LEGACY_FONT);
+                        setFonts(put(format, 'rFonts'), legacy.font);
                         count++;
                     });
                 }
@@ -409,7 +412,7 @@
 
     // ---- Document ----
 
-    async function convertDocx(buffer, toUnicode) {
+    async function convertDocx(buffer, toUnicode, font) {
         const zip = new Zip(buffer);
         const names = Array.from(zip.entries.keys());
         const parts = names.filter(n => PARTS.test(n));
@@ -418,17 +421,19 @@
         const styles = new Styles(await zip.text('word/styles.xml'), theme && await zip.text(theme));
 
         const docs = new Map();
+        for (const name of parts) docs.set(name, parseXml(await zip.text(name)));
+        const numbering = names.includes('word/numbering.xml') && parseXml(await zip.text('word/numbering.xml'));
+
+        // No await until the text is converted: `legacy` is shared.
+        legacy = font;
         let count = 0;
-        for (const name of parts) {
-            const doc = parseXml(await zip.text(name));
-            docs.set(name, doc);
+        for (const doc of docs.values()) {
             count += toUnicode ? partToUnicode(doc, styles) : partFromUnicode(doc, styles);
         }
         if (!count) return { blob: null, count };
 
         if (toUnicode) {
-            if (names.includes('word/numbering.xml')) {
-                const numbering = parseXml(await zip.text('word/numbering.xml'));
+            if (numbering) {
                 numberingToUnicode(numbering, styles);
                 docs.set('word/numbering.xml', numbering);
             }

@@ -35,7 +35,7 @@ namespace Bhasini.SiteGen
                 "Convert Kruti Dev 010 to Unicode Hindi (Mangal) online for free. Paste text or convert a Word file with its formatting. Nothing is uploaded.")
             {
                 Body = ToUnicodeBody,
-                Scripts = new[] { "js/krutidev.js", "js/legacy-doc.js", "js/convert-tool.js" },
+                Scripts = new[] { "js/krutidev.js", "js/legacy-fonts.js", "js/legacy-doc.js", "js/convert-tool.js" },
                 Faq = new[]
                 {
                     ("How do I convert Kruti Dev to Unicode?", "Paste the Kruti Dev text in the first box. The Unicode Hindi text appears in the second box as you type. Copy it, or save it as a text file."),
@@ -51,7 +51,7 @@ namespace Bhasini.SiteGen
                 "Convert Unicode Hindi (Mangal) to Kruti Dev 010 online for free. Paste text or convert a Word file with its formatting. Nothing is uploaded.")
             {
                 Body = FromUnicodeBody,
-                Scripts = new[] { "js/krutidev.js", "js/legacy-doc.js", "js/convert-tool.js" },
+                Scripts = new[] { "js/krutidev.js", "js/legacy-fonts.js", "js/legacy-doc.js", "js/convert-tool.js" },
                 Faq = new[]
                 {
                     ("How do I convert Mangal to Kruti Dev?", "Paste Hindi text written in Mangal or any Unicode font in the first box. Copy the result into your document and choose the Kruti Dev 010 font."),
@@ -62,7 +62,7 @@ namespace Bhasini.SiteGen
                     ("Is my text private?", "Yes. The conversion runs on your device and your text is never uploaded."),
                 },
             },
-        }.Concat(TypingPages.All).Concat(OcrPages.All).ToList();
+        }.Concat(LegacyFontPages.All).Concat(TypingPages.All).Concat(OcrPages.All).ToList();
 
         // Languages with at least one tool. Only these get a page at /<language>/.
         public static IEnumerable<IndicLanguage> Languages => All.Select(t => t.Language).Distinct();
@@ -173,15 +173,19 @@ namespace Bhasini.SiteGen
             return JsonSerializer.Deserialize<KrutiExamples>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         }
 
-        private static string Converter(bool toUnicode)
+        // What a converter shows. Font is its key in js/legacy-fonts.js; Words are [old text, Unicode, meaning].
+        internal sealed record ConverterText(string Font, IndicLanguage Language, string Name, string FontName, string UnicodeLabel, string[][] Words);
+
+        internal static string Converter(ConverterText c, bool toUnicode)
         {
-            const string kruti = "<label for=\"{0}\">Kruti Dev 010</label><textarea id=\"{0}\" class=\"kruti\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\" {1}></textarea>";
-            const string unicode = "<label for=\"{0}\">Unicode Hindi (Mangal)</label><textarea id=\"{0}\" class=\"native\" lang=\"hi\" spellcheck=\"false\" {1}></textarea>";
-            var sample = string.Join(' ', Kruti.Words.Take(4).Select(w => toUnicode ? w[0] : w[1]));
-            var from = string.Format(toUnicode ? kruti : unicode, "source", $"data-in placeholder=\"{(toUnicode ? "Paste Kruti Dev text here" : "Paste or type Hindi here")}\"");
-            var to = string.Format(toUnicode ? unicode : kruti, "result", "data-out readonly");
+            // Shows native letters where the old font is installed, and the raw keys everywhere else.
+            string Old(string id, string attributes) => $"<label for=\"{id}\">{H(c.FontName)}</label><textarea id=\"{id}\" class=\"old-font\" style=\"font-family:'{H(c.FontName)}',Consolas,'Cascadia Mono',monospace\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\" {attributes}></textarea>";
+            string Unicode(string id, string attributes) => $"<label for=\"{id}\">{H(c.UnicodeLabel)}</label><textarea id=\"{id}\" class=\"native\" lang=\"{c.Language.Code}\" spellcheck=\"false\" {attributes}></textarea>";
+            var sample = string.Join(' ', c.Words.Take(4).Select(w => toUnicode ? w[0] : w[1]));
+            var from = toUnicode ? Old("source", $"data-in placeholder=\"Paste {H(c.Name)} text here\"") : Unicode("source", $"data-in placeholder=\"Paste or type {H(c.Language.Name)} here\"");
+            var to = toUnicode ? Unicode("result", "data-out readonly") : Old("result", "data-out readonly");
             return $"""
-                <section class="converter" data-direction="{(toUnicode ? "to-unicode" : "from-unicode")}" data-sample="{H(sample)}">
+                <section class="converter" data-font="{c.Font}" data-direction="{(toUnicode ? "to-unicode" : "from-unicode")}" data-sample="{H(sample)}">
                 <div class="drop" data-drop>
                 <label class="file-button">Choose a Word file<input type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-file /></label>
                 <span class="muted">or drop it here. .docx keeps its formatting; .txt works too.</span>
@@ -199,42 +203,44 @@ namespace Bhasini.SiteGen
                 """;
         }
 
-        private static string WordTable(bool toUnicode)
+        internal static string WordTable(IndicLanguage l, string font, string[][] words, bool toUnicode)
         {
             var b = new StringBuilder("<table><thead><tr>");
-            b.Append(toUnicode ? "<th>Kruti Dev</th><th>Unicode</th>" : "<th>Unicode</th><th>Kruti Dev</th>").Append("<th>Meaning</th></tr></thead><tbody>");
-            foreach (var w in Kruti.Words)
+            b.Append(toUnicode ? $"<th>{H(font)}</th><th>Unicode</th>" : $"<th>Unicode</th><th>{H(font)}</th>").Append("<th>Meaning</th></tr></thead><tbody>");
+            foreach (var w in words)
             {
                 var legacy = $"<td><code>{H(w[0])}</code></td>";
-                var native = $"<td>{Pages.Native(Hindi, w[1])}</td>";
+                var native = $"<td>{Pages.Native(l, w[1])}</td>";
                 b.Append("<tr>").Append(toUnicode ? legacy + native : native + legacy).Append($"<td>{H(w[2])}</td></tr>");
             }
             return b.Append("</tbody></table>").ToString();
         }
 
-        private static string LetterChart()
+        internal static string LetterChart(IndicLanguage l, string[][] letters)
         {
             var b = new StringBuilder("<div class=\"letters\">");
-            foreach (var x in Kruti.Letters) b.Append($"<div>{Pages.Native(Hindi, x[1])}<code>{H(x[0])}</code></div>");
+            foreach (var x in letters) b.Append($"<div>{Pages.Native(l, x[1])}<code>{H(x[0])}</code></div>");
             return b.Append("</div>").ToString();
         }
 
+        private static readonly ConverterText KrutiText = new("kruti-dev", Hindi, "Kruti Dev", "Kruti Dev 010", "Unicode Hindi (Mangal)", Kruti.Words);
+
         private static string ToUnicodeBody() =>
             "<p class=\"lead\">Turn old Kruti Dev 010 text into Unicode Hindi that works in Word, WhatsApp, email and on every phone. Free, and your text stays on your device.</p>" +
-            Converter(toUnicode: true) +
+            Converter(KrutiText, toUnicode: true) +
             "<h2>How to convert Kruti Dev to Unicode</h2><ol><li>Copy the Hindi text from your Kruti Dev document. Outside that font it looks like <code>fgUnh</code>.</li><li>Paste it in the first box, or choose a <code>.txt</code> file.</li><li>Check the Hindi in the second box, then copy or save it.</li></ol>" +
             "<h2>Convert a Word file from Kruti Dev to Unicode</h2><p>Choose the <code>.docx</code> file and download the converted copy. Text in a Kruti Dev font becomes Unicode Hindi with the same bold, colours, tables and page layout, and English in other fonts is left alone. Your original file is not changed. Hindi in a Unicode font can take a little more or less space, so check the page breaks.</p>" +
-            "<h2>Examples</h2>" + WordTable(toUnicode: true) +
+            "<h2>Examples</h2>" + WordTable(Hindi, "Kruti Dev", Kruti.Words, toUnicode: true) +
             "<h2>Why convert to Unicode?</h2><p>Kruti Dev is a font that draws Hindi letters over English keys. Without the font, the text is unreadable, and search, spell check and screen readers cannot use it. Unicode gives every Hindi letter its own code, so the same text reads correctly on any device.</p>" +
-            "<h2>Kruti Dev 010 letter chart</h2><p>The keys that Kruti Dev 010 uses for each Hindi letter:</p>" + LetterChart() +
+            "<h2>Kruti Dev 010 letter chart</h2><p>The keys that Kruti Dev 010 uses for each Hindi letter:</p>" + LetterChart(Hindi, Kruti.Letters) +
             "<p>Need the other direction? Use the <a href=\"/hindi/unicode-to-kruti-dev/\">Unicode to Kruti Dev converter</a>.</p>";
 
         private static string FromUnicodeBody() =>
             "<p class=\"lead\">Turn Unicode Hindi, such as Mangal text, into Kruti Dev 010 for printing, typing practice and older software. Free, and your text stays on your device.</p>" +
-            Converter(toUnicode: false) +
+            Converter(KrutiText, toUnicode: false) +
             "<h2>How to convert Unicode to Kruti Dev</h2><ol><li>Paste Hindi text in the first box, or type it with the <a href=\"/hindi-typing/\">Hindi typing editor</a>.</li><li>Copy the result into your document.</li><li>Select it and choose the <strong>Kruti Dev 010</strong> font. The keys turn into Hindi letters.</li></ol>" +
             "<h2>Convert a Word file from Unicode to Kruti Dev</h2><p>Choose the <code>.docx</code> file and download the converted copy. Its Hindi text changes to Kruti Dev 010, with the font already set, and English text, tables and formatting stay. Your original file is not changed.</p>" +
-            "<h2>Examples</h2>" + WordTable(toUnicode: false) +
+            "<h2>Examples</h2>" + WordTable(Hindi, "Kruti Dev", Kruti.Words, toUnicode: false) +
             "<h2>When do you need Kruti Dev?</h2><p>Some offices, printing presses and typing tests still ask for Kruti Dev. For websites, email and phones, keep the text in Unicode, because Kruti Dev text is readable only where the font is installed.</p>" +
             "<h2>Joined letters</h2><p>The converter puts the short i (ि) before its letters, moves the reph (र्) after them, and uses Kruti Dev's own keys for joined letters such as क्ष, त्र, ज्ञ, श्र, द्य and प्र.</p>" +
             "<p>Have old Kruti Dev text? Use the <a href=\"/hindi/kruti-dev-to-unicode/\">Kruti Dev to Unicode converter</a>.</p>";
